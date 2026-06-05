@@ -7,8 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 class Member extends Model {
     protected $fillable = [
         'user_id', 'membership_plan_id', 'phone',
-        'birthdate', 'address', 'membership_start',
-        'membership_end', 'status'
+        'birthdate',
+        'address_street', 'address_unit', 'address_subdivision',
+        'address_city', 'address_province', 'address_zip',
+        'membership_start', 'membership_end', 'status'
     ];
 
     public function user() {

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Member;
-use App\Models\Trainer;
 use App\Models\MembershipPlan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -23,65 +22,53 @@ class RegisterController extends Controller {
             'name'               => 'required|string|max:255',
             'email'              => 'required|email|unique:users,email',
             'password'           => 'required|min:6|confirmed',
-            'role'               => 'required|in:member,trainer',
-            'phone'              => 'nullable|string|max:20',
-            'address'            => 'nullable|string|max:255',
+            'phone'              => 'required|regex:/^09\d{9}$/|max:20',
             'birthdate'          => 'nullable|date',
-            'membership_plan_id' => 'required_if:role,member|nullable|exists:membership_plans,id',
-            'specialization'     => 'nullable|string|max:255',
-            'license_image'      => 'required_if:role,trainer|nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'membership_plan_id' => 'required|exists:membership_plans,id',
+            'address_street'     => 'required|string|max:255',
+            'address_unit'       => 'nullable|string|max:255',
+            'address_subdivision'=> 'nullable|string|max:255',
+            'address_city'       => 'required|string|max:255',
+            'address_province'   => 'required|string|max:255',
+            'address_zip'        => 'required|digits:4',
         ]);
 
         $user = User::create([
             'name'     => $request->name,
             'email'    => $request->email,
             'password' => Hash::make($request->password),
-            'role'     => $request->role,
-            'status'   => $request->role === 'trainer' ? 'pending' : 'active',
+            'role'     => 'member',
+            'status'   => 'active',
         ]);
 
-        if ($request->role === 'member') {
-            $plan  = MembershipPlan::findOrFail($request->membership_plan_id);
-            $start = now();
-            $end   = $start->copy()->addMonths($plan->duration_months);
+        $plan  = MembershipPlan::findOrFail($request->membership_plan_id);
+        $start = now();
+        $end   = $start->copy()->addMonths($plan->duration_months);
 
-            $member = Member::create([
-                'user_id'            => $user->id,
-                'membership_plan_id' => $plan->id,
-                'phone'              => $request->phone,
-                'birthdate'          => $request->birthdate,
-                'address'            => $request->address,
-                'membership_start'   => $start->toDateString(),
-                'membership_end'     => $end->toDateString(),
-                'status'             => 'active',
-            ]);
+        $member = Member::create([
+            'user_id'             => $user->id,
+            'membership_plan_id'  => $plan->id,
+            'phone'               => $request->phone,
+            'birthdate'           => $request->birthdate,
+            'address_street'      => $request->address_street,
+            'address_unit'        => $request->address_unit,
+            'address_subdivision' => $request->address_subdivision,
+            'address_city'        => $request->address_city,
+            'address_province'    => $request->address_province,
+            'address_zip'         => $request->address_zip,
+            'membership_start'    => $start->toDateString(),
+            'membership_end'      => $end->toDateString(),
+            'status'              => 'active',
+        ]);
 
-            \App\Models\BillingLog::create([
-                'member_id'          => $member->id,
-                'membership_plan_id' => $plan->id,
-                'amount'             => $plan->fee,
-                'due_date'           => $start->copy()->addDays(7)->toDateString(),
-                'status'             => 'Unpaid',
-                'notes'              => 'Initial billing upon registration.',
-            ]);
-        }
-
-        if ($request->role === 'trainer') {
-            $path = $request->file('license_image')->store('licenses', 'public');
-
-            Trainer::create([
-                'user_id'        => $user->id,
-                'phone'          => $request->phone,
-                'specialization' => $request->specialization,
-                'license_image'  => $path,
-                'status'         => 'pending',
-            ]);
-        }
-
-        if ($request->role === 'trainer') {
-            return redirect()->route('login')
-                ->with('success', 'Registration submitted. Please wait for admin approval.');
-        }
+        \App\Models\BillingLog::create([
+            'member_id'          => $member->id,
+            'membership_plan_id' => $plan->id,
+            'amount'             => $plan->fee,
+            'due_date'           => $start->copy()->addDays(7)->toDateString(),
+            'status'             => 'Unpaid',
+            'notes'              => 'Initial billing upon registration.',
+        ]);
 
         Auth::login($user);
         return redirect()->route('member.dashboard');

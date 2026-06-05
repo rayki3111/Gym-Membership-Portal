@@ -7,7 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { background-color: #111; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 0; }
-        .reg-card { background: #1e1e1e; border-radius: 12px; padding: 2.5rem; width: 100%; max-width: 520px; }
+        .reg-card { background: #1e1e1e; border-radius: 12px; padding: 2.5rem; width: 100%; max-width: 560px; }
         .brand { color: #c0392b; font-size: 1.6rem; font-weight: 800; letter-spacing: 2px; text-align: center; margin-bottom: 1.5rem; }
         .form-control, .form-select { background: #2c2c2c; border: 1px solid #444; color: #fff; }
         .form-control:focus, .form-select:focus { background: #2c2c2c; color: #fff; border-color: #c0392b; box-shadow: none; }
@@ -24,9 +24,10 @@
     <div class="brand">⚡ GYM PORTAL</div>
     <h6 class="text-center text-secondary mb-4">Create an Account</h6>
 
-    <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data">
+    <form method="POST" action="{{ route('register') }}">
         @csrf
 
+        {{-- Account Info --}}
         <div class="section-title">Account Info</div>
 
         <div class="mb-3">
@@ -54,61 +55,85 @@
             <input type="password" name="password_confirmation" class="form-control" required>
         </div>
 
+        {{-- Contact --}}
+        <div class="section-title">Contact</div>
+
         <div class="mb-3">
-            <label class="form-label">I am registering as a</label>
-            <select name="role" id="roleSelect" class="form-select @error('role') is-invalid @enderror" required>
-                <option value="">-- Select Role --</option>
-                <option value="member"  {{ old('role') === 'member'  ? 'selected' : '' }}>Member</option>
-                <option value="trainer" {{ old('role') === 'trainer' ? 'selected' : '' }}>Trainer</option>
+            <label class="form-label">Phone <span class="text-danger">*</span></label>
+            <input type="text" name="phone" class="form-control @error('phone') is-invalid @enderror"
+                   value="{{ old('phone') }}" placeholder="09XXXXXXXXX" required>
+            @error('phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            <small class="text-secondary">Must start with 09 followed by 9 digits (e.g. 09123456789)</small>
+        </div>
+
+        {{-- Member Details --}}
+        <div class="section-title">Member Details</div>
+
+        <div class="mb-3">
+            <label class="form-label">Birthdate</label>
+            <input type="date" name="birthdate" class="form-control @error('birthdate') is-invalid @enderror"
+                   value="{{ old('birthdate') }}">
+            @error('birthdate') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Membership Plan <span class="text-danger">*</span></label>
+            <select name="membership_plan_id" class="form-select @error('membership_plan_id') is-invalid @enderror" required>
+                <option value="">-- Select Plan --</option>
+                @foreach($plans as $plan)
+                    <option value="{{ $plan->id }}" {{ old('membership_plan_id') == $plan->id ? 'selected' : '' }}>
+                        {{ $plan->name }} — ₱{{ number_format($plan->fee, 2) }}/mo
+                    </option>
+                @endforeach
             </select>
-            @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            @error('membership_plan_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+
+        {{-- Address --}}
+        <div class="section-title">Address</div>
+
+        <div class="mb-3">
+            <label class="form-label">Street <span class="text-danger">*</span></label>
+            <input type="text" name="address_street" class="form-control @error('address_street') is-invalid @enderror"
+                   value="{{ old('address_street') }}" placeholder="e.g. 123 Rizal St." required>
+            @error('address_street') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Unit / House No.</label>
+                <input type="text" name="address_unit" class="form-control @error('address_unit') is-invalid @enderror"
+                       value="{{ old('address_unit') }}" placeholder="e.g. Unit 4B">
+                @error('address_unit') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Subdivision / Barangay</label>
+                <input type="text" name="address_subdivision" class="form-control @error('address_subdivision') is-invalid @enderror"
+                       value="{{ old('address_subdivision') }}" placeholder="e.g. Brgy. San Antonio">
+                @error('address_subdivision') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">City <span class="text-danger">*</span></label>
+                <input type="text" name="address_city" class="form-control @error('address_city') is-invalid @enderror"
+                       value="{{ old('address_city') }}" placeholder="e.g. Cebu City" required>
+                @error('address_city') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Province <span class="text-danger">*</span></label>
+                <input type="text" name="address_province" class="form-control @error('address_province') is-invalid @enderror"
+                       value="{{ old('address_province') }}" placeholder="e.g. Cebu" required>
+                @error('address_province') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Phone</label>
-            <input type="text" name="phone" class="form-control" value="{{ old('phone') }}">
-        </div>
-
-        {{-- Member-only fields --}}
-        <div id="memberFields" style="display:none;">
-            <div class="section-title">Member Details</div>
-            <div class="mb-3">
-                <label class="form-label">Membership Plan</label>
-                <select name="membership_plan_id" class="form-select @error('membership_plan_id') is-invalid @enderror">
-                    <option value="">-- Select Plan --</option>
-                    @foreach($plans as $plan)
-                        <option value="{{ $plan->id }}" {{ old('membership_plan_id') == $plan->id ? 'selected' : '' }}>
-                            {{ $plan->name }} — ₱{{ number_format($plan->fee, 2) }}/mo
-                        </option>
-                    @endforeach
-                </select>
-                @error('membership_plan_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Birthdate</label>
-                <input type="date" name="birthdate" class="form-control" value="{{ old('birthdate') }}">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Address</label>
-                <input type="text" name="address" class="form-control" value="{{ old('address') }}">
-            </div>
-        </div>
-
-        {{-- Trainer-only fields --}}
-        <div id="trainerFields" style="display:none;">
-            <div class="section-title">Trainer Details</div>
-            <div class="mb-3">
-                <label class="form-label">Specialization</label>
-                <input type="text" name="specialization" class="form-control"
-                       placeholder="e.g. Weight Training, Yoga" value="{{ old('specialization') }}">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">License / Proof of Certification <span class="text-danger">*</span></label>
-                <input type="file" name="license_image" class="form-control @error('license_image') is-invalid @enderror"
-                       accept="image/*">
-                @error('license_image') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                <small class="text-secondary">JPG or PNG, max 2MB. Your account will be reviewed by admin before activation.</small>
-            </div>
+            <label class="form-label">ZIP Code <span class="text-danger">*</span></label>
+            <input type="text" name="address_zip" class="form-control @error('address_zip') is-invalid @enderror"
+                   value="{{ old('address_zip') }}" placeholder="e.g. 6000" maxlength="4" required>
+            @error('address_zip') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
         <button type="submit" class="btn btn-gym mt-2">Register</button>
@@ -118,20 +143,5 @@
         Already have an account? <a href="{{ route('login') }}">Login here</a>
     </div>
 </div>
-
-<script>
-    const roleSelect = document.getElementById('roleSelect');
-    const memberFields  = document.getElementById('memberFields');
-    const trainerFields = document.getElementById('trainerFields');
-
-    function toggleFields() {
-        const val = roleSelect.value;
-        memberFields.style.display  = val === 'member'  ? 'block' : 'none';
-        trainerFields.style.display = val === 'trainer' ? 'block' : 'none';
-    }
-
-    roleSelect.addEventListener('change', toggleFields);
-    toggleFields(); // run on page load in case of old input
-</script>
 </body>
 </html>
