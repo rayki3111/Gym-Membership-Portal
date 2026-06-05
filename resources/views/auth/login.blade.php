@@ -20,7 +20,7 @@
 </head>
 <body>
     <div class="login-card">
-        <div class="brand">⚡ GYM PORTAL</div>
+        <div class="brand">⚡ WEBFit</div>
 
         @if(session('success'))
             <div class="alert alert-success mb-3">{{ session('success') }}</div>
