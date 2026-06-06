@@ -76,19 +76,6 @@
             @error('birthdate') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Membership Plan <span class="text-danger">*</span></label>
-            <select name="membership_plan_id" class="form-select @error('membership_plan_id') is-invalid @enderror" required>
-                <option value="">-- Select Plan --</option>
-                @foreach($plans as $plan)
-                    <option value="{{ $plan->id }}" {{ old('membership_plan_id') == $plan->id ? 'selected' : '' }}>
-                        {{ $plan->name }} — ₱{{ number_format($plan->fee, 2) }}/mo
-                    </option>
-                @endforeach
-            </select>
-            @error('membership_plan_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
-        </div>
-
         {{-- Address --}}
         <div class="section-title">Address</div>
 

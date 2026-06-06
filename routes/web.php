@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\TrainerAssignmentController;
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Member\MemberDashboardController;
+use App\Http\Controllers\Member\GetStartedController;
 use App\Http\Controllers\Trainer\TrainerDashboardController;
 
 // ── Redirect root to login ──────────────────────────────────────
@@ -71,6 +72,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:member'])->prefix('member')->name('member.')->group(function () {
     Route::get('/dashboard', [MemberDashboardController::class, 'index'])->name('dashboard');
     Route::post('/request-trainer', [MemberDashboardController::class, 'requestTrainer'])->name('requestTrainer');
+
+    // Get Started flow
+    Route::get('/getstarted',      [GetStartedController::class, 'index'])->name('getstarted');
+    Route::get('/choose-plan',     [GetStartedController::class, 'choosePlan'])->name('choose-plan');
+    Route::post('/save-plan',      [GetStartedController::class, 'savePlan'])->name('save-plan');
+    Route::get('/apply-trainer',   [GetStartedController::class, 'applyTrainer'])->name('apply-trainer');
+    Route::post('/submit-trainer', [GetStartedController::class, 'submitTrainer'])->name('submit-trainer');
 });
 
 // ── Trainer routes ─────────────────────────────────────────────

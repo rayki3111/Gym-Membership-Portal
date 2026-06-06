@@ -18,33 +18,32 @@ class MemberDashboardController extends Controller {
             'trainerAssignments.trainer.user',
         ])->first();
 
-        // Latest billing log
         $latestBill = $member?->billingLogs->first();
 
-        // Current active assignment
         $activeAssignment = $member?->trainerAssignments
-            ->where('status', 'active')
-            ->first();
+            ->where('status', 'active')->first();
 
-        // Pending assignment request
         $pendingRequest = $member?->trainerAssignments
-            ->where('status', 'pending')
-            ->first();
+            ->where('status', 'pending')->first();
 
-        // Available trainers for request (only active, not already assigned)
         $assignedTrainerIds = $member?->trainerAssignments
             ->whereIn('status', ['active', 'pending'])
-            ->pluck('trainer_id')
-            ->toArray() ?? [];
+            ->pluck('trainer_id')->toArray() ?? [];
 
         $availableTrainers = Trainer::with('user')
             ->where('status', 'active')
             ->whereNotIn('id', $assignedTrainerIds)
             ->get();
 
+        // Check if user has a pending trainer application
+        $trainerPending = Trainer::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->exists();
+
         return view('member.dashboard', compact(
             'user', 'member', 'latestBill',
-            'activeAssignment', 'pendingRequest', 'availableTrainers'
+            'activeAssignment', 'pendingRequest',
+            'availableTrainers', 'trainerPending'
         ));
     }
 
@@ -56,7 +55,6 @@ class MemberDashboardController extends Controller {
         $user   = Auth::user();
         $member = $user->member;
 
-        // Prevent duplicate pending/active requests
         $existing = TrainerAssignment::where('member_id', $member->id)
             ->whereIn('status', ['pending', 'active'])
             ->first();
