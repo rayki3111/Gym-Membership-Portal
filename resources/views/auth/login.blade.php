@@ -47,6 +47,9 @@
                 <input type="checkbox" class="form-check-input" name="remember" id="remember">
                 <label class="form-check-label" style="color:#bbb;" for="remember">Remember me</label>
             </div>
+            <div class="d-flex justify-content-end mb-3">
+                <a href="{{ route('password.request') }}" style="font-size:.85rem;">Forgot password?</a>
+            </div>
             <button type="submit" class="btn btn-gym">Login</button>
         </form>
         <div class="text-center mt-3" style="color:#777;">

@@ -33,6 +33,11 @@ class MemberDashboardController extends Controller {
         $availableTrainers = Trainer::with('user')
             ->where('status', 'active')
             ->whereNotIn('id', $assignedTrainerIds)
+            ->when($member->membership_plan_id, function ($q) use ($member) {
+                $q->whereHas('membershipPlans', function ($q2) use ($member) {
+                    $q2->where('membership_plan_id', $member->membership_plan_id);
+                });
+            })
             ->get();
 
         // Check if user has a pending trainer application

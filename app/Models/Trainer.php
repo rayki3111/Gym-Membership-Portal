@@ -16,4 +16,8 @@ class Trainer extends Model {
     public function assignments() {
         return $this->hasMany(TrainerAssignment::class);
     }
+
+    public function membershipPlans() {
+        return $this->belongsToMany(MembershipPlan::class, 'trainer_membership_plans');
+    }
 }

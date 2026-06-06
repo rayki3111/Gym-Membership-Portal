@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Member\MemberDashboardController;
 use App\Http\Controllers\Member\GetStartedController;
 use App\Http\Controllers\Trainer\TrainerDashboardController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\NewPasswordController;
 
 // ── Redirect root to login ──────────────────────────────────────
 Route::get('/', fn() => redirect()->route('login'));
@@ -22,6 +24,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [RegisterController::class, 'register']);
     Route::get('/login',  [LoginController::class, 'showForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
+    
+    // Password Reset
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.store');
 });
 
 // ── Logout ─────────────────────────────────────────────────────

@@ -16,4 +16,8 @@ class MembershipPlan extends Model {
     public function billingLogs() {
         return $this->hasMany(BillingLog::class);
     }
+
+    public function trainers() {
+        return $this->belongsToMany(Trainer::class, 'trainer_membership_plans');
+    }
 }
