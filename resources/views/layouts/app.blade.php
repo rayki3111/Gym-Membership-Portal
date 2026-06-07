@@ -81,7 +81,7 @@
 {{-- Top Navbar --}}
 <nav class="navbar navbar-expand-lg">
     <div class="container-fluid">
-        <a class="navbar-brand" href="#"><i class="bi bi-lightning-fill"></i> GYM PORTAL</a>
+        <a class="navbar-brand" href="#"><i class="bi bi-lightning-fill"></i> WEBFit</a>
         <div class="ms-auto d-flex align-items-center gap-3">
             <span class="text-white-50 small">{{ Auth::user()->name }}</span>
             <form method="POST" action="{{ route('logout') }}">

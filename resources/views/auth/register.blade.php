@@ -21,7 +21,7 @@
 </head>
 <body>
 <div class="reg-card">
-    <div class="brand">⚡ GYM PORTAL</div>
+    <div class="brand">⚡ WEBFit</div>
     <h6 class="text-center text-secondary mb-4">Create an Account</h6>
 
     <form method="POST" action="{{ route('register') }}">
